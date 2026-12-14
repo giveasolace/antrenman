@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Antrenman</title>
+<meta name="theme-color" content="#0f0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Antrenman">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f4f7; --card:#ffffff; --text:#14141a; --muted:#6b6b78; --line:#e4e4ea;
+  --fill:#1f6fe5; --accent:#1f6fe5; --good:#178a55; --goodbg:#e6f6ee; --soft:#e9f1fe; --bad:#d63a40;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0f0f14; --card:#1a1a22; --text:#f2f2f5; --muted:#9a9aa8; --line:#2f2f3b; --accent:#6aa8ff; --good:#178a55; --goodbg:#14291f; --soft:#17233a; --bad:#ff7a7e; --shadow:none;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-width:0;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 100px)}
+h1{font-size:30px;margin:4px 0;letter-spacing:-.5px}
+h2{font-size:17px;margin:24px 0 10px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px;line-height:1.45}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.card + .card{margin-top:12px}
+.view{display:none}.view.on{display:block}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:15px;line-height:1.45}
+.big{background:var(--fill);color:#fff;border-radius:16px;padding:15px 20px;font-weight:700;font-size:17px;width:100%}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.btnrow button,.btnrow label{flex:1;background:var(--card);border-radius:14px;padding:13px 10px;text-align:center;font-weight:600;font-size:14px;box-shadow:var(--shadow);cursor:pointer}
+.danger{color:var(--bad)}
+
+/* gün kartları */
+.day{display:block;width:100%;text-align:left;padding:16px;position:relative}
+.day b{display:block;font-size:19px}
+.day span{display:block;color:var(--muted);font-size:14px;margin-top:4px;line-height:1.4}
+.day em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--fill);border-radius:99px;padding:4px 10px;position:absolute;right:14px;top:16px}
+.day.next{border:2px solid var(--fill)}
+.open{padding:16px;background:var(--soft);margin-bottom:16px}
+.open b{font-size:17px}.open p{margin:4px 0 12px;color:var(--muted);font-size:14px}
+
+/* antrenman */
+.whead{position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -16px 10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;display:flex;align-items:center;gap:10px}
+#app.train{padding-top:0}
+.whead button{width:40px;height:40px;border-radius:12px;background:var(--card);font-size:22px;flex:none;box-shadow:var(--shadow)}
+.whead div{flex:1;min-width:0}
+.whead b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.whead small{color:var(--muted);font-size:13px}
+.ex{padding:14px}
+.exh{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:0}
+.pic{width:64px;height:64px;border-radius:12px;background:#fff center/contain no-repeat;flex:none;border:1px solid var(--line)}
+.pic.no{background:var(--bg);display:grid;place-items:center;font-size:26px}
+.exh div{flex:1;min-width:0}
+.exh b{display:block;font-size:17px;line-height:1.25}
+.exh small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.35}
+.ex.full{background:var(--goodbg)}
+.set{display:grid;grid-template-columns:18px minmax(0,1.9fr) minmax(0,1fr) 48px;gap:8px;align-items:center;margin-top:10px}
+.set > i{font-style:normal;color:var(--muted);font-weight:700;font-size:14px;text-align:center}
+.kg{display:flex;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden;height:48px;min-width:0}
+.kg:focus-within,.rp:focus-within{border-color:var(--accent)}
+.kg button{width:40px;flex:none;font-size:22px;font-weight:600;color:var(--accent)}
+.fld{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px}
+.fld input{border:0;background:none;border-radius:0;padding:0;text-align:center;font-weight:700;font-size:18px;height:100%;width:100%;font-variant-numeric:tabular-nums}
+.fld span{display:none}
+.rp{border:1px solid var(--line);border-radius:14px;background:var(--bg);height:48px;display:flex;align-items:center}
+.ok{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);font-size:22px;font-weight:800;color:transparent}
+.ok.on{background:var(--good);border-color:var(--good);color:#fff}
+.lbl{margin-top:12px;font-size:12px;color:var(--muted);font-weight:600}
+.lbl > *{text-align:center}
+.lbl.set{margin-bottom:-6px;gap:8px}
+.prev{grid-column:2/4;font-size:12.5px;color:var(--muted);margin-top:-4px;padding-left:4px}
+.exf{display:flex;gap:8px;margin-top:12px;align-items:center}
+.exf input{flex:1;font-size:16px;padding:9px 12px}
+.exf button{background:var(--bg);border-radius:12px;height:42px;padding:0 12px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+@media (max-width:360px){.kg button{width:30px}.fld input{font-size:16px}.set{gap:6px}.ex{padding:12px 10px}}
+
+/* gelişim */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--card);border-radius:16px;padding:14px 12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:21px;font-weight:800;white-space:nowrap}
+.stat span{font-size:12px;color:var(--muted)}
+.pick{width:100%;background:var(--card);font-weight:600;padding:13px 12px}
+.chart{padding:14px 12px 10px;position:relative}
+.chart p{margin:0 4px 8px;font-size:13px;color:var(--muted)}
+.chart p b{color:var(--text)}
+.chart svg{width:100%;display:block;touch-action:pan-y}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row div{flex:1;min-width:0}
+.row b{display:block;font-size:16px}
+.row small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45;font-variant-numeric:tabular-nums}
+.row .ar{color:var(--muted);font-size:20px}
+.row .mini{width:38px;height:38px;border-radius:10px;background:var(--bg);font-size:17px;flex:none}
+.row .mini:disabled{opacity:.3}
+
+/* form */
+.f{display:block;margin:12px 0 0;font-size:13px;color:var(--muted);font-weight:600}
+.f input,.f select{display:block;width:100%;margin-top:5px;background:var(--card);color:var(--text);font-weight:500}
+.two{display:flex;gap:10px}.two .f{flex:1}
+.ck{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--fill)}
+.es{display:grid;grid-template-columns:20px 1fr 1fr 40px;gap:8px;align-items:center;margin-top:8px}
+.es i{font-style:normal;color:var(--muted);font-weight:700;text-align:center}
+.es input{width:100%;text-align:center;background:var(--bg)}
+.es button{height:42px;color:var(--bad);font-size:18px}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 90%,transparent);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);
+  padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:space-around}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:600}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-200%);background:var(--text);color:var(--bg);
+  padding:11px 18px;border-radius:22px;font-weight:700;font-size:14px;z-index:40;transition:transform .3s;width:max-content;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:30;place-items:end center}
+.modal.show{display:grid}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sh h3{margin:0;font-size:21px}
+.sh button{color:var(--muted);background:var(--card);width:38px;height:38px;border-radius:50%;flex:none}
+.photo{width:100%;max-height:56vh;object-fit:contain;background:#fff;border-radius:16px;display:block}
+.hero{text-align:center;font-size:56px;margin:4px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="view" id="v-train"></section>
+  <section class="view" id="v-prog"></section>
+  <section class="view" id="v-hist"></section>
+  <section class="view" id="v-set"></section>
+</div>
+<nav>
+  <button data-v="train"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Antrenman</button>
+  <button data-v="prog"><svg viewBox="0 0 24 24"><path d="M4 19h16M5 15l4-5 4 3 6-8"/></svg>Gelişim</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Geçmiş</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ayarlar</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal"><div class="sheet"><div class="sh"><h3 id="shT"></h3><button id="shX" aria-label="Kapat">✕</button></div><div id="shB"></div></div></div>
+
+<script src="sync.js"></script>
+<script>
+(() => {
+const KEY = 'antrenman-v1', $ = s => document.querySelector(s), M = MSync;
+const { dkey } = M, uid = M.uid, today = () => dkey();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- hazır program ----------
+// db: kilo tek dambıl için yazılır · bw: kilo isteğe bağlı (vücut ağırlığı)
+const n = (id, name, sets, rep, o) => ({ id, name, reps: Array.isArray(rep) ? rep : Array(sets).fill(rep), ...o });
+const DB = { db: true }, BW = { bw: true };
+const PROGRAM = () => [
+  { id: 'g1', name: 'Göğüs – Arka kol', ex: [
+    n('incline-bench', 'Incline bench press', 3, [15, 12, 10]), n('incline-fly', 'Incline bench fly', 3, 15, DB), n('butterfly', 'Butterfly', 4, 12),
+    n('cable-cross', 'Cable crossover', 3, 15), n('tri-push', 'Triceps pushdown', 4, 10), n('kickback', 'Dumbbell kickback', 4, 10, DB), n('dips', 'Dips', 4, 10, BW)] },
+  { id: 'g2', name: 'Karın – Omuz', ex: [
+    n('db-press', 'Dumbbell shoulder press', 4, 10, DB), n('front-raise', 'Dumbbell front raise', 4, 10, DB), n('mc-press', 'Shoulder press machine', 4, 10),
+    n('facepull', 'Facepull', 4, 10), n('lat-raise', 'Lateral raise', 4, 10, DB), n('shrug', 'Dumbbell shrug', 4, 10, DB), n('upright-row', 'Upright barbell row', 4, 10),
+    n('mekik', 'Mekik', 3, 10, BW), n('legs-crunch', 'Legs up crunch', 3, 10, BW)] },
+  { id: 'g3', name: 'Sırt – Ön kol', ex: [
+    n('lat-pull', 'Lat pulldown', 3, [15, 12, 10]), n('back-lat', 'Back lat pulldown', 4, 15), n('cable-row', 'Cable row', 4, 10), n('bb-row', 'Barbell row', 4, 10),
+    n('ters-mekik', 'Ters mekik', 3, 15, BW), n('stand-lat', 'Standing lat pulldown', 4, 10), n('bb-curl', 'Barbell curl', 4, 15),
+    n('alt-curl', 'Dumbbell alternatif curl', 3, 15, DB), n('hammer', 'Dumbbell hammer curl (ya da halat)', 3, 15, DB)] },
+];
+
+// ---------- sayı ----------
+const num = (v, max) => { const s = String(v ?? '').trim().replace(',', '.'); if (!/^\d*\.?\d+$|^\d+\.$/.test(s)) return null; const x = Math.round(parseFloat(s) * 100) / 100; return x >= 0 && x <= max ? x : null; };
+const kgOf = v => num(v, 999), repOf = v => { const x = num(v, 999); return x && Number.isInteger(x) ? x : null; };
+const fmt = x => x == null ? '' : x.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+const raw = x => x == null ? '' : String(x).replace('.', ',');
+const setTxt = s => s.kg ? `${fmt(s.kg)} kg × ${s.r}` : `${s.r} tekrar`;
+const DAYRE = /^\d{4}-\d{2}-\d{2}$/;
+const dTxt = (k, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(k + 'T12:00').toLocaleDateString('tr-TR', k.slice(0, 4) === today().slice(0, 4) ? o : { day: 'numeric', month: 'long', year: 'numeric' });
+function ago(k) { const d = Math.round((new Date(today() + 'T12:00') - new Date(k + 'T12:00')) / 864e5); return d <= 0 ? 'bugün' : d === 1 ? 'dün' : d + ' gün önce'; }
+
+// ---------- veri ----------
+// prog: günler · log: biten antrenmanlar [{id,day,g,name,start,end,ex:[{id,name,db,bw,sets:[{i,kg,r,t}]}]}] (i: kaçıncı set, t: hedef tekrar)
+// cur: açık antrenman · notes: {hareket: not} · motive: {code, ver, queue}
+const arr = x => Array.isArray(x) ? x : [], str = (x, d) => typeof x === 'string' && x ? x.slice(0, 200) : d;
+const flags = x => ({ ...(x.db ? { db: true } : {}), ...(x.bw ? { bw: true } : {}) });
+function clean(d) { // yedekten ya da eski sürümden gelen veriyi güvenli biçime getirir
+  const prog = arr(d.prog).map(g => ({ id: str(g.id, uid()), name: str(g.name, 'Gün'), ex: arr(g.ex).map(x => ({ id: str(x.id, uid()), name: str(x.name, 'Hareket'), reps: arr(x.reps).map(repOf).filter(Boolean).slice(0, 12), ...flags(x) })).filter(x => x.reps.length) }));
+  const log = arr(d.log).filter(l => l && DAYRE.test(l.day)).map(l => ({ id: str(l.id, uid()), day: l.day, g: str(l.g, ''), name: str(l.name, 'Antrenman'), start: +l.start || 0, end: +l.end || 0,
+    ex: arr(l.ex).map(x => ({ id: str(x.id, uid()), name: str(x.name, 'Hareket'), ...flags(x), sets: arr(x.sets).map((s, i) => ({ i: +s.i || (s.i === 0 ? 0 : i), kg: kgOf(s.kg) || 0, r: repOf(s.r), t: repOf(s.t) })).filter(s => s.r) })).filter(x => x.sets.length) })).filter(l => l.ex.length);
+  const c = d.cur, cur = c && DAYRE.test(c.day) ? { g: str(c.g, ''), name: str(c.name, 'Antrenman'), day: c.day, start: +c.start || Date.now(),
+    ex: arr(c.ex).map(x => ({ id: str(x.id, uid()), name: str(x.name, 'Hareket'), ...flags(x), sets: arr(x.sets).map(s => ({ kg: String(s.kg ?? '').slice(0, 8), r: String(s.r ?? '').slice(0, 4), t: repOf(s.t), ok: !!s.ok })) })) } : null;
+  const notes = {}; for (const k in d.notes || {}) if (typeof d.notes[k] === 'string' && d.notes[k]) notes[k] = d.notes[k].slice(0, 300);
+  const m = d.motive, code = m && M.normCode(m.code), motive = code ? { code, ver: +m.ver || 1, queue: arr(m.queue).filter(o => o && o.t === 'gym' && DAYRE.test(o.day)) } : null;
+  return { prog, log: sortLog(log), cur, notes, motive };
+}
+function sortLog(l) { return l.sort((a, b) => a.day.localeCompare(b.day) || a.end - b.end); }
+const fresh = () => ({ prog: PROGRAM(), log: [], cur: null, notes: {}, motive: null });
+let D = fresh();
+{ const t = localStorage.getItem(KEY); if (t) try { const p = JSON.parse(t); if (!Array.isArray(p.prog)) throw 0; D = clean(p); } catch (e) { try { localStorage.setItem(KEY + '-bozuk', t); } catch (_) {} } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('⚠️ Kaydedilemedi, telefonda yer kalmamış olabilir'); } }
+
+let tT; function toast(m, ms = 2200) { $('#toast').textContent = m; $('#toast').classList.add('show'); clearTimeout(tT); tT = setTimeout(() => $('#toast').classList.remove('show'), ms); }
+let onClose = null;
+function sheet(title, html, close) { $('#shT').textContent = title; $('#shB').innerHTML = html; $('#shB').onclick = $('#shB').onchange = null; onClose = close || null; $('#modal').classList.add('show'); $('#modal .sheet').scrollTop = 0; return $('#shB'); }
+function closeSheet() { document.activeElement?.blur?.(); $('#modal').classList.remove('show'); const f = onClose; onClose = null; $('#shB').innerHTML = ''; f && f(); }
+$('#shX').onclick = closeSheet; $('#modal').onclick = e => { if (e.target.id === 'modal') closeSheet(); };
+
+// ---------- resimler (IndexedDB, sadece bu telefonda) ----------
+const pics = {};
+const idb = new Promise((res, rej) => { const r = indexedDB.open('antrenman', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+idb.catch(() => {});
+async function putPics(list, wipe) { // [[hareket, {type, buf}]]
+  const db = await idb;
+  await new Promise((res, rej) => { const tx = db.transaction('img', 'readwrite'), s = tx.objectStore('img'); if (wipe) s.clear(); for (const [k, v] of list) s.put(v, k); tx.oncomplete = res; tx.onerror = tx.onabort = () => rej(tx.error); });
+  for (const [k, v] of list) setPic(k, v);
+}
+function setPic(k, v) { if (pics[k]) URL.revokeObjectURL(pics[k]); pics[k] = URL.createObjectURL(new Blob([v.buf], { type: v.type })); }
+async function loadPics() {
+  const db = await idb, s = db.transaction('img').objectStore('img');
+  const get = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const [ks, vs] = await Promise.all([get(s.getAllKeys()), get(s.getAll())]); ks.forEach((k, i) => setPic(k, vs[i]));
+}
+const PICRE = /^data:(image\/(?:gif|png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/;
+async function importPics(file) {
+  let j; try { j = JSON.parse(await file.text()); if (j.app !== 'antrenman-resim' || !j.img) throw 0; } catch (e) { return toast('Bu, resim dosyası değil'); }
+  const list = [];
+  for (const k in j.img) { const m = PICRE.exec(j.img[k]); if (m) try { list.push([k, { type: m[1], buf: Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)).buffer }]); } catch (e) {} }
+  if (!list.length) return toast('Dosyada resim bulunamadı');
+  try { await putPics(list); toast(`✅ ${list.length} resim yüklendi`); } catch (e) { toast('Resimler kaydedilemedi'); }
+  render();
+}
+const picHTML = id => pics[id] ? `<span class="pic" style="background-image:url('${pics[id]}')"></span>` : '<span class="pic no">🏋️</span>';
+
+// ---------- geçmişten bilgi ----------
+const logsOf = id => D.log.filter(l => l.ex.some(x => x.id === id)).map(l => ({ l, x: l.ex.find(x => x.id === id) }));
+// her set için en son yapılan değer; geçen sefer atlanan set daha eski kayıttan gelir
+function lastOf(id) { const m = new Map(); for (const { x } of logsOf(id)) for (const s of x.sets) m.set(s.i, s); return m.size ? { sets: [...m.values()].sort((a, b) => a.i - b.i) } : undefined; }
+const bestSet = sets => sets.reduce((a, s) => !a || s.kg > a.kg || (s.kg === a.kg && s.r > a.r) ? s : a, null);
+// geçmişe göre rekor mu: kilolu harekette kilo, kilosuzda tekrar. İlk antrenman rekor sayılmaz.
+function isPR(s, before) { const b = bestSet(before); return !!b && (s.kg > b.kg || (!s.kg && !b.kg && s.r > b.r)); }
+const volume = ex => ex.reduce((a, x) => a + x.sets.reduce((b, s) => b + s.kg * s.r * (x.db ? 2 : 1), 0), 0);
+
+// ---------- antrenman ----------
+let view = 'train', inW = false, exSel = '';
+const nextDay = () => { const l = D.log[D.log.length - 1], i = l ? D.prog.findIndex(g => g.id === l.g) : -1; return D.prog.length ? (i + 1) % D.prog.length : 0; };
+function newEx(x) {
+  const prev = lastOf(x.id);
+  return { id: x.id, name: x.name, ...flags(x), sets: x.reps.map((t, i) => { const p = prevSet(prev, i); return { kg: p && (p.kg || !x.bw) ? raw(p.kg) : '', r: String(p && p.t === t ? p.r : t), t, ok: false }; }) };
+}
+const prevSet = (prev, i) => prev && (prev.sets.find(s => s.i === i) || prev.sets[prev.sets.length - 1]);
+function start(i) { const g = D.prog[i]; D.cur = { g: g.id, name: g.name, day: today(), start: Date.now(), ex: g.ex.map(newEx) }; save(); openW(); }
+function reconcile() { // antrenman açıkken program değiştiyse: yeni hareketi ekle, adları güncelle, hiç yapılmamış silineni çıkar
+  const c = D.cur, g = c && D.prog.find(g => g.id === c.g); if (!g) return;
+  c.name = g.name;
+  const rest = c.ex.filter(x => !g.ex.some(y => y.id === x.id) && x.sets.some(s => s.ok));
+  c.ex = g.ex.map(y => {
+    const x = c.ex.find(x => x.id === y.id); if (!x) return newEx(y);
+    const f = newEx(y), same = x.sets.length >= y.reps.length && y.reps.every((t, i) => x.sets[i].t === t);
+    return { id: y.id, name: y.name, ...flags(y), sets: same ? x.sets : [...f.sets.map((s, i) => x.sets[i] && (x.sets[i].ok || x.sets[i].t === s.t) ? x.sets[i] : s), ...x.sets.slice(y.reps.length).filter(s => s.ok)] };
+  }).concat(rest);
+}
+function openW() { inW = true; view = 'train'; render(); scrollTo(0, 0); awake(); }
+
+function renderHome() {
+  const c = D.cur, nx = nextDay();
+  let h = `<h1>Antrenman</h1><p class="sub">${D.log.length ? `Son antrenman: ${esc(D.log[D.log.length - 1].name)}, ${ago(D.log[D.log.length - 1].day)}` : 'Günü seç, yaptıkça kilonu yaz. Bir dahaki sefere hepsi hazır gelir.'}</p>`;
+  if (c) { const a = c.ex.reduce((s, x) => s + x.sets.filter(y => y.ok).length, 0), b = c.ex.reduce((s, x) => s + x.sets.length, 0);
+    h += `<div class="card open"><b>${esc(c.name)}</b><p>${c.day === today() ? 'Devam eden antrenman' : dTxt(c.day) + ' gününden yarım kaldı'} · ${a}/${b} set</p><button class="big" data-a="resume">Devam et</button>${c.day !== today() ? '<div class="btnrow"><button data-a="finish">Bitir ve kaydet</button><button data-a="drop" class="danger">Sil</button></div>' : ''}</div>`; }
+  h += D.prog.map((g, i) => { const l = D.log.filter(l => l.g === g.id).pop();
+    return `<button class="card day ${!c && i === nx ? 'next' : ''}" data-a="start" data-i="${i}">${!c && i === nx ? '<em>Sıradaki</em>' : ''}<b>${i + 1}. ${esc(g.name)}</b><span>${g.ex.length} hareket · ${l ? 'son: ' + ago(l.day) : 'henüz yapılmadı'}</span></button>`; }).join('') || '<div class="card empty">Programın boş. Ayarlar’dan gün ekle.</div>';
+  $('#v-train').innerHTML = h;
+}
+function setRow(x, i, prev) {
+  const s = x.sets[i], p = prev && prev.sets.find(q => q.i === i);
+  return `<div class="set" data-s="${i}"><i>${i + 1}</i>
+    <div class="kg"><button data-a="dn" aria-label="Azalt">−</button><label class="fld"><input data-f="kg" inputmode="decimal" autocomplete="off" aria-label="${i + 1}. set kilo" placeholder="${x.bw ? 'yok' : 'kg'}" value="${esc(s.kg)}"></label><button data-a="up" aria-label="Artır">+</button></div>
+    <div class="rp fld"><input data-f="r" inputmode="numeric" autocomplete="off" aria-label="${i + 1}. set tekrar" value="${esc(s.r)}"></div>
+    <button class="ok ${s.ok ? 'on' : ''}" data-a="ok" aria-label="${i + 1}. set tamam" aria-pressed="${s.ok}">✓</button>
+    ${p ? `<div class="prev">geçen: ${setTxt(p)}</div>` : ''}</div>`;
+}
+const target = reps => reps.every(r => r === reps[0]) ? `${reps.length} × ${reps[0]}` : `${reps.length} set: ${reps.join('-')}`;
+function renderW() {
+  const c = D.cur;
+  $('#v-train').innerHTML = `<div class="whead"><button data-a="back" aria-label="Geri">‹</button><div><b>${esc(c.name)}</b><small id="wp"></small></div></div>` +
+    c.ex.map((x, xi) => { const prev = lastOf(x.id);
+      return `<div class="card ex ${x.sets.every(s => s.ok) ? 'full' : ''}" data-x="${xi}"><button class="exh" data-a="info">${picHTML(x.id)}<div><b>${esc(x.name)}</b><small>${target(x.sets.map(s => s.t || 10))}${x.db ? ' · tek dambılın kilosu' : x.bw ? ' · kilo isteğe bağlı' : ''}${prev || x.bw ? '' : '<br>İlk sefer: kilonu yaz'}</small></div></button>
+      <div class="set lbl"><span></span><span>Kilo</span><span>Tekrar</span><span></span></div>
+      ${x.sets.map((s, i) => setRow(x, i, prev)).join('')}
+      <div class="exf"><input data-f="note" maxlength="300" placeholder="Not (örn. koltuk 4. delik)" aria-label="Not" value="${esc(D.notes[x.id] || '')}"><button data-a="more">+ set</button></div></div>`; }).join('') +
+    `<div style="margin-top:16px"><button class="big" data-a="finish">Antrenmanı bitir</button><div class="btnrow"><button data-a="drop" class="danger">Kaydetmeden sil</button></div></div>`;
+  progress();
+}
+function progress() { const c = D.cur, e = $('#wp'); if (!c || !e) return; const all = c.ex.flatMap(x => x.sets); e.textContent = `${all.filter(s => s.ok).length}/${all.length} set${c.day === today() ? '' : ' · ' + dTxt(c.day)}`; }
+
+// kilo değişince, aynı kiloda duran alttaki yapılmamış setler de ona uyar (15-12-10 gibi artan setlere dokunmaz)
+function setKg(card, x, i, val, old) {
+  x.sets[i].kg = val;
+  for (let j = i + 1; j < x.sets.length; j++) { const s = x.sets[j]; if (s.ok || s.kg !== old) break; s.kg = val; const inp = card.querySelector(`[data-s="${j}"] [data-f="kg"]`); if (inp) inp.value = val; }
+  save();
+}
+const T = $('#v-train');
+const ctx = el => { const card = el.closest('[data-x]'), st = el.closest('[data-s]'); return { card, x: card && D.cur && D.cur.ex[+card.dataset.x], i: st ? +st.dataset.s : -1 }; };
+T.addEventListener('focusin', e => { if (e.target.dataset.f === 'kg' || e.target.dataset.f === 'r') { e.target.dataset.old = e.target.value; const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (_) {} }, 0); } });
+T.addEventListener('input', e => { const f = e.target.dataset.f; if (!f || !D.cur) return; const { x, i } = ctx(e.target); if (!x) return;
+  if (f === 'note') { const v = e.target.value.trim(); if (v) D.notes[x.id] = e.target.value; else delete D.notes[x.id]; }
+  else x.sets[i][f] = e.target.value;
+  save(); });
+T.addEventListener('focusout', e => { const f = e.target.dataset.f; if ((f !== 'kg' && f !== 'r') || !D.cur) return; const { card, x, i } = ctx(e.target); if (!x || !x.sets[i]) return;
+  const old = e.target.dataset.old ?? '', v = e.target.value.trim(), val = v === '' ? '' : f === 'kg' ? kgOf(v) : repOf(v);
+  const bad = val === null || (f === 'r' && v === '') || (f === 'kg' && v === '' && x.sets[i].ok && !x.bw);
+  const out = bad ? old : raw(val); if (bad) toast(f === 'kg' ? 'Kilo sayı olmalı (örn. 22,5)' : 'Tekrar 1 ya da daha fazla olmalı');
+  e.target.value = out; if (f === 'kg') setKg(card, x, i, out, old); else { x.sets[i].r = out; save(); } });
+T.onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (document.activeElement?.matches?.('input')) document.activeElement.blur(); // yazılan değer önce işlensin
+  if (a === 'start') { if (D.cur) { toast('Önce açık antrenmanı bitir ya da sil'); if (D.cur.day === today()) openW(); return; } if (!D.prog[+b.dataset.i].ex.length) return toast('Bu günde hareket yok, Ayarlar’dan ekle'); return start(+b.dataset.i); }
+  if (a === 'resume') return openW();
+  if (a === 'back') { inW = false; render(); scrollTo(0, 0); return; }
+  if (a === 'finish') return finish();
+  if (a === 'drop') { if (confirm('Bu antrenman kaydedilmeden silinsin mi?')) { D.cur = null; inW = false; save(); render(); } return; }
+  const { card, x, i } = ctx(b); if (!x) return;
+  if (a === 'info') return info(x);
+  if (a === 'more') { const l = x.sets[x.sets.length - 1]; x.sets.push({ kg: l ? l.kg : '', r: l ? l.r : '10', t: (l && l.t) || 10, ok: false }); save(); renderW(); return; }
+  const s = x.sets[i], inp = card.querySelector(`[data-s="${i}"] [data-f="kg"]`);
+  if (a === 'up' || a === 'dn') { const v = Math.min(999, Math.max(0, (kgOf(s.kg) || 0) + (a === 'up' ? 2.5 : -2.5))), old = s.kg; const t = v || !x.bw ? raw(Math.round(v * 100) / 100) : ''; inp.value = t; return setKg(card, x, i, t, old); }
+  if (a === 'ok') {
+    if (!s.ok) { const kg = kgOf(s.kg); if (kg === null && !x.bw) { toast('Önce kiloyu yaz'); inp.focus(); return; }
+      const now = { kg: kg || 0, r: repOf(s.r) || s.t }, hist = logsOf(x.id).flatMap(q => q.x.sets);
+      const done = x.sets.filter(q => q.ok).map(q => ({ kg: kgOf(q.kg) || 0, r: repOf(q.r) || 0 }));
+      if (hist.length && isPR(now, hist.concat(done))) toast(`🏆 Yeni rekor: ${setTxt(now)}`, 3000);
+    }
+    s.ok = !s.ok; b.classList.toggle('on', s.ok); b.setAttribute('aria-pressed', s.ok); card.classList.toggle('full', x.sets.every(q => q.ok)); save(); progress(); navigator.vibrate?.(15);
+  }
+};
+function finish() {
+  const c = D.cur, hist = D.log;
+  const ex = c.ex.map(x => ({ id: x.id, name: x.name, ...flags(x), sets: x.sets.map((s, i) => ({ i, kg: kgOf(s.kg) || 0, r: repOf(s.r) || s.t, t: s.t, ok: s.ok })).filter(s => s.ok).map(({ ok, ...s }) => s) })).filter(x => x.sets.length);
+  if (!ex.length) return toast('Hiç set tiklemedin. İstersen antrenmanı sil.');
+  const left = c.ex.reduce((s, x) => s + x.sets.filter(q => !q.ok).length, 0);
+  if (left && !confirm(`${left} set tiklenmedi, onlar kaydedilmeyecek. Antrenman bitsin mi?`)) return;
+  const prs = ex.map(x => { const old = logsOf(x.id).flatMap(q => q.x.sets), b = bestSet(x.sets); return old.length && isPR(b, old) ? `${x.name}: ${setTxt(b)}` : ''; }).filter(Boolean);
+  const first = !hist.some(l => l.day === c.day), sets = ex.reduce((s, x) => s + x.sets.length, 0), vol = volume(ex);
+  hist.push({ id: uid(), day: c.day, g: c.g, name: c.name, start: c.start, end: Date.now(), ex }); sortLog(hist); D.cur = null; inW = false;
+  if (D.motive && first) D.motive.queue.push({ id: 'gym-' + c.day, ts: Date.now(), t: 'gym', day: c.day });
+  save(); render(); scrollTo(0, 0); flush();
+  sheet('Eline sağlık!', `<div class="hero">💪</div><div class="stats"><div class="stat"><b>${sets}</b><span>set</span></div><div class="stat"><b>${ex.length}</b><span>hareket</span></div><div class="stat"><b>${fmt(Math.round(vol))}</b><span>toplam kg</span></div></div>
+    ${prs.length ? `<h2>🏆 Yeni rekorlar</h2><div class="card">${prs.map(p => `<div class="row"><div><b>${esc(p)}</b></div></div>`).join('')}</div>` : ''}
+    ${D.motive && first ? '<p class="sub" style="margin-top:14px">⚡ +50 XP, Motive’i açınca işlenir.</p>' : ''}<button class="big" style="margin-top:14px" id="fin">Tamam</button>`);
+  $('#fin').onclick = closeSheet;
+}
+function info(x) {
+  const r = logsOf(x.id).slice(-3).reverse();
+  const b = sheet(x.name, `${pics[x.id] ? `<img class="photo" alt="${esc(x.name)}" src="${pics[x.id]}">` : '<p class="sub">Bu hareketin resmi yok.</p>'}
+    <div class="btnrow"><label>${pics[x.id] ? 'Resmi değiştir' : 'Resim seç'}<input type="file" accept="image/*" hidden></label></div>
+    ${r.length ? `<h2>Son antrenmanlar</h2><div class="card">${r.map(exRow).join('')}</div>` : ''}`);
+  b.onchange = async e => { const f = e.target.files?.[0]; if (!f) return; try { await putPics([[x.id, { type: f.type, buf: await f.arrayBuffer() }]]); closeSheet(); render(); } catch (_) { toast('Resim kaydedilemedi'); } };
+}
+const exRow = ({ l, x }) => `<div class="row"><div><b>${dTxt(l.day)}</b><small>${x.sets.map(setTxt).join(' · ')}</small></div></div>`;
+
+// ---------- gelişim ----------
+function renderProg() {
+  const names = new Map(); for (const l of D.log) for (const x of l.ex) names.set(x.id, x.name);
+  for (const g of D.prog) for (const x of g.ex) if (names.has(x.id)) names.set(x.id, x.name);
+  let h = '<h1>Gelişim</h1><p class="sub">Her hareketin kilosu zamanla nasıl değişmiş.</p>';
+  if (!names.size) { $('#v-prog').innerHTML = h + '<div class="card empty">İlk antrenmanını bitirince burada görünür.</div>'; return; }
+  if (!names.has(exSel)) exSel = D.log[D.log.length - 1].ex[0].id;
+  const used = new Set(), opt = id => { used.add(id); return `<option value="${esc(id)}" ${id === exSel ? 'selected' : ''}>${esc(names.get(id))}</option>`; };
+  let o = D.prog.map(g => { const l = g.ex.filter(x => names.has(x.id) && !used.has(x.id)); return l.length ? `<optgroup label="${esc(g.name)}">${l.map(x => opt(x.id)).join('')}</optgroup>` : ''; }).join('');
+  const rest = [...names.keys()].filter(id => !used.has(id)); if (rest.length) o += `<optgroup label="Programdan çıkanlar">${rest.map(opt).join('')}</optgroup>`;
+  const L = logsOf(exSel), all = L.flatMap(q => q.x.sets), best = bestSet(all), kg = best.kg > 0, val = s => kg ? s.kg : s.r, unit = kg ? ' kg' : '';
+  const pt = L.map(q => ({ day: q.l.day, v: Math.max(...q.x.sets.map(val)), b: bestSet(q.x.sets) })), diff = pt[pt.length - 1].v - pt[0].v;
+  h += `<select class="pick" id="exPick" aria-label="Hareket seç">${o}</select>
+    <div class="stats"><div class="stat"><b>${fmt(val(best))}${unit}</b><span>${kg ? 'rekor kilo' : 'en çok tekrar'}</span></div><div class="stat"><b>${fmt(pt[pt.length - 1].v)}${unit}</b><span>son antrenman</span></div><div class="stat"><b>${diff > 0 ? '+' : diff < 0 ? '−' : ''}${fmt(Math.abs(diff))}${unit}</b><span>başlangıçtan beri</span></div></div>
+    <div class="card chart"><p id="cTip"></p>${pt.length > 1 ? '<svg id="cSvg" role="img"></svg>' : '<div class="empty" style="padding:14px">Bir antrenman daha yapınca grafik çizilir.</div>'}</div>
+    <h2>Antrenmanlar</h2><div class="card">${L.slice(-20).reverse().map(exRow).join('')}</div>`;
+  $('#v-prog').innerHTML = h;
+  $('#exPick').onchange = e => { exSel = e.target.value; renderProg(); };
+  chart(pt.slice(-60), kg);
+}
+function chart(pt, kg) {
+  const tip = i => { $('#cTip').innerHTML = `<b>${kg ? fmt(pt[i].v) + ' kg × ' + pt[i].b.r : pt[i].v + ' tekrar'}</b> · ${dTxt(pt[i].day, { day: 'numeric', month: 'long' })}`; };
+  tip(pt.length - 1); const svg = $('#cSvg'); if (!svg) return;
+  const W = Math.max(260, svg.clientWidth || 330), H = 190, l = 40, r = 12, t = 12, b = 26;
+  const vs = pt.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs), raw_ = Math.max(hi - lo, kg ? 5 : 2) / 3;
+  const step = [1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200].find(s => s >= raw_ && (kg || Number.isInteger(s))) || 500;
+  const y0 = Math.max(0, Math.floor(lo / step) * step - (hi === lo ? step : 0)), y1 = Math.max(Math.ceil(hi / step) * step, y0 + step * 2);
+  const ts = pt.map(p => +new Date(p.day + 'T12:00')), same = ts[0] === ts[ts.length - 1];
+  const X = i => l + (W - l - r) * (same ? i / (pt.length - 1) : (ts[i] - ts[0]) / (ts[ts.length - 1] - ts[0])), Y = v => H - b - (H - t - b) * (v - y0) / (y1 - y0);
+  let g = ''; for (let v = y0; v <= y1 + 1e-9; v += step) g += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  const sh = i => new Date(ts[i]).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.setAttribute('aria-label', `${pt.length} antrenman, ${fmt(pt[0].v)} değerinden ${fmt(vs[vs.length - 1])} değerine`);
+  svg.innerHTML = `<g font-size="12" fill="var(--muted)">${g}<text x="${l}" y="${H - 6}">${sh(0)}</text>${same ? '' : `<text x="${W - r}" y="${H - 6}" text-anchor="end">${sh(pt.length - 1)}</text>`}</g>
+    <line id="cX" y1="${t}" y2="${H - b}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>
+    <polyline points="${pt.map((p, i) => X(i) + ',' + Y(p.v)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    ${pt.map((p, i) => i === pt.length - 1 || pt.length <= 20 ? `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>` : '').join('')}<circle id="cD" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
+  const show = e => { const q = svg.getBoundingClientRect(), x = (e.clientX - q.left) * W / q.width; let k = 0; pt.forEach((_, i) => { if (Math.abs(X(i) - x) < Math.abs(X(k) - x)) k = i; }); tip(k);
+    const cx = $('#cX'), d = $('#cD'); cx.setAttribute('x1', X(k)); cx.setAttribute('x2', X(k)); d.setAttribute('cx', X(k)); d.setAttribute('cy', Y(pt[k].v)); cx.setAttribute('visibility', 'visible'); d.setAttribute('visibility', 'visible'); };
+  svg.onpointerdown = svg.onpointermove = show;
+}
+
+// ---------- geçmiş ----------
+function renderHist() {
+  $('#v-hist').innerHTML = `<h1>Geçmiş</h1><p class="sub">${D.log.length ? `${D.log.length} antrenman. Düzeltmek için üstüne dokun.` : 'Bitirdiğin antrenmanlar burada durur.'}</p><div class="card">` +
+    (D.log.slice().reverse().map(l => `<button class="row" data-l="${esc(l.id)}"><div><b>${esc(l.name)}</b><small>${dTxt(l.day)} · ${l.ex.reduce((s, x) => s + x.sets.length, 0)} set · ${fmt(Math.round(volume(l.ex)))} kg</small></div><span class="ar">›</span></button>`).join('') || '<div class="empty">Henüz antrenman yok.</div>') + '</div>';
+}
+$('#v-hist').onclick = e => { const b = e.target.closest('[data-l]'); if (b) editLog(D.log.find(l => l.id === b.dataset.l)); };
+function editLog(l) {
+  const b = sheet(l.name, `<label class="f">Tarih<input type="date" id="eD" max="${today()}" value="${l.day}"></label>` + l.ex.map((x, xi) => `<h2>${esc(x.name)}</h2><div class="card" style="padding:4px 12px 12px">${x.sets.map((s, i) => `<div class="es" data-x="${xi}" data-s="${i}"><i>${s.i + 1}</i><input data-f="kg" inputmode="decimal" aria-label="Kilo" value="${raw(s.kg)}"><input data-f="r" inputmode="numeric" aria-label="Tekrar" value="${s.r}"><button data-a="del" aria-label="Seti sil">✕</button></div>`).join('')}</div>`).join('') +
+    `<p class="sub" style="margin:12px 0 0">Soldaki kutu kilo, sağdaki tekrar. Değişiklikler hemen kaydedilir.</p><div class="btnrow"><button class="danger" data-a="rm">Bu antrenmanı sil</button></div>`, render);
+  b.onchange = e => { const t = e.target;
+    if (t.id === 'eD') { if (DAYRE.test(t.value) && t.value <= today()) { l.day = t.value; sortLog(D.log); save(); toast('Kaydedildi'); } else t.value = l.day; return; }
+    const r = t.closest('.es'), s = l.ex[+r.dataset.x].sets[+r.dataset.s], f = t.dataset.f, v = f === 'kg' ? (t.value.trim() ? kgOf(t.value) : 0) : repOf(t.value);
+    if (v === null) { t.value = raw(s[f]); return toast('Geçerli bir sayı yaz'); } s[f] = v; t.value = raw(v); save(); toast('Kaydedildi'); };
+  b.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'rm') { if (confirm('Bu antrenman silinsin mi?')) { D.log = D.log.filter(x => x !== l); save(); closeSheet(); } return; }
+    if (!confirm('Bu set silinsin mi?')) return;
+    const r = e.target.closest('.es'), x = l.ex[+r.dataset.x]; x.sets.splice(+r.dataset.s, 1); if (!x.sets.length) l.ex.splice(+r.dataset.x, 1);
+    if (!l.ex.length) { D.log = D.log.filter(x => x !== l); save(); return closeSheet(); } save(); editLog(l); };
+}
+
+// ---------- ayarlar ----------
+const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function renderSet() {
+  const m = D.motive, q = m ? m.queue.length : 0, np = Object.keys(pics).length;
+  $('#v-set').innerHTML = `<h1>Ayarlar</h1>${standalone() ? '' : '<div class="card open" style="margin-top:12px"><b>Önce ana ekrana ekle</b><p style="margin-bottom:0">Safari’de Paylaş → Ana Ekrana Ekle. Sonra oradaki simgeden aç; burada girdiklerin oraya taşınmaz.</p></div>'}
+    <h2>Programım</h2><div class="card">${D.prog.map((g, i) => `<button class="row" data-a="day" data-i="${i}"><div><b>${i + 1}. ${esc(g.name)}</b><small>${g.ex.length} hareket</small></div><span class="ar">›</span></button>`).join('')}</div><div class="btnrow"><button data-a="addday">+ Gün ekle</button></div>
+    <h2>Hareket resimleri</h2><p class="sub">${np ? `${np} resim yüklü. Sadece bu telefonda durur.` : 'antrenman-resimler.json dosyasını bir kez yükle. Resimler sadece bu telefonda durur.'}</p><div class="btnrow"><label>🖼️ Resim dosyası yükle<input type="file" id="fPic" accept="application/json,.json" hidden></label></div>
+    <h2>Motive bağlantısı</h2>${m ? `<p class="sub">✅ Bağlı. Antrenman bitince Motive’de +50 XP.${q ? `<br>⏳ ${q} antrenman gönderilmeyi bekliyor${m.ver < 3 ? ': ana telefonda Motive’i bir kez aç, güncellensin' : ''}.` : ''}</p><div class="btnrow"><button data-a="moff" class="danger">Bağlantıyı kes</button></div>`
+      : `<p class="sub">Antrenmanı bitirince Motive’de +50 XP kazan. Motive → Profil → Masaüstü panosu altındaki kodu yaz (pano ile aynı kod).</p><input id="mCode" style="width:100%;background:var(--card)" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Motive kodu"><div class="btnrow"><button data-a="mon">Bağla</button></div>`}
+    <h2>Yedek</h2><p class="sub">Kayıtların sadece bu telefonda. Ara sıra yedek al; resimler yedeğe girmez.</p><div class="btnrow"><button data-a="exp">Yedek al</button><label>Yedek yükle<input type="file" id="fBak" accept="application/json,.json" hidden></label></div>
+    <div class="btnrow"><button data-a="wipe" class="danger">Tüm verileri sil</button></div>`;
+}
+$('#v-set').onchange = async e => {
+  const f = e.target.files?.[0]; if (!f) return; const id = e.target.id; e.target.value = '';
+  if (id === 'fPic') { toast('Yükleniyor…', 20000); return importPics(f); }
+  let d; try { d = JSON.parse(await f.text()); if (d.app !== 'antrenman' || !Array.isArray(d.prog) || !Array.isArray(d.log)) throw 0; d = clean(d); } catch (_) { return toast('Bu, Antrenman yedeği değil'); }
+  if ((D.log.length || D.cur) && !confirm(`Yedekte ${d.log.length} antrenman var. Şu anki kayıtların yerine geçsin mi?`)) return;
+  d.motive = D.motive; D = d; inW = false; save(); render(); toast('Yedek yüklendi ✓');
+};
+$('#v-set').onclick = async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a === 'day') return editDay(D.prog[+b.dataset.i]);
+  if (a === 'addday') { const g = { id: uid(), name: `Gün ${D.prog.length + 1}`, ex: [] }; D.prog.push(g); save(); render(); return editDay(g); }
+  if (a === 'mon') return link(b);
+  if (a === 'moff') { if (confirm('Motive bağlantısı kesilsin mi?')) { D.motive = null; save(); render(); } return; }
+  if (a === 'exp') {
+    const name = `antrenman-yedek-${today()}.json`, file = new File([JSON.stringify({ app: 'antrenman', v: 1, ...D, motive: undefined }, null, 1)], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file], title: 'Antrenman yedeği' }); return; } catch (x) { if (x.name === 'AbortError') return; }
+    const l = document.createElement('a'); l.href = URL.createObjectURL(file); l.download = name; l.click(); return;
+  }
+  if (a === 'wipe' && confirm('Bütün antrenmanlar, notlar ve resimler silinecek, program ilk hâline dönecek. Emin misin?')) { D = fresh(); inW = false; save(); for (const k in pics) { URL.revokeObjectURL(pics[k]); delete pics[k]; } putPics([], true).catch(() => {}); render(); toast('Sıfırlandı'); }
+};
+function editDay(g) {
+  const draw = () => { const b = sheet('Günü düzenle', `<label class="f">Günün adı<input id="gN" maxlength="60" value="${esc(g.name)}"></label><h2>Hareketler</h2><div class="card">${g.ex.map((x, i) => `<div class="row"><div data-a="ed" data-i="${i}" role="button"><b>${esc(x.name)}</b><small>${target(x.reps)}</small></div><button class="mini" data-a="mv" data-i="${i}" aria-label="Yukarı taşı" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="mv" data-i="${i + 1}" aria-label="Aşağı taşı" ${i < g.ex.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('') || '<div class="empty">Henüz hareket yok.</div>'}</div>
+      <div class="btnrow"><button data-a="add">+ Hareket ekle</button><button data-a="rmday" class="danger">Günü sil</button></div>`, done);
+    b.onchange = e => { if (e.target.id === 'gN') { g.name = e.target.value.trim() || g.name; e.target.value = g.name; save(); } };
+    b.onclick = e => { const t = e.target.closest('[data-a]'); if (!t || t.disabled) return; const a = t.dataset.a, i = +t.dataset.i;
+      if (a === 'mv') { [g.ex[i - 1], g.ex[i]] = [g.ex[i], g.ex[i - 1]]; save(); const y = $('#modal .sheet').scrollTop; draw(); $('#modal .sheet').scrollTop = y; }
+      if (a === 'ed') editEx(g, g.ex[i], draw); if (a === 'add') editEx(g, null, draw);
+      if (a === 'rmday' && confirm(`“${g.name}” programdan silinsin mi? Geçmiş kayıtların durur.`)) { D.prog = D.prog.filter(x => x !== g); save(); closeSheet(); } }; };
+  const done = () => { reconcile(); save(); render(); };
+  draw();
+}
+function editEx(g, x, back) {
+  const r = x ? x.reps : [10, 10, 10, 10], same = r.every(v => v === r[0]);
+  const b = sheet(x ? 'Hareketi düzenle' : 'Hareket ekle', `<label class="f">Hareketin adı<input id="xN" maxlength="80" value="${esc(x ? x.name : '')}"></label>
+    <div class="two"><label class="f">Set<input id="xS" inputmode="numeric" value="${r.length}"></label><label class="f">Tekrar<input id="xR" inputmode="text" value="${same ? r[0] : r.join('-')}"></label></div><p class="sub" style="margin:6px 0 0">Setler farklıysa tekrarı 15-12-10 gibi yaz.</p>
+    <label class="ck"><input type="checkbox" id="xD" ${x?.db ? 'checked' : ''}>Dambıl: kiloyu tek dambıl için yazacağım</label><label class="ck"><input type="checkbox" id="xB" ${x?.bw ? 'checked' : ''}>Kilosuz yapılabilir (mekik, dips gibi)</label>
+    <button class="big" style="margin-top:18px" data-a="ok">Kaydet</button>${x ? '<div class="btnrow"><button data-a="rm" class="danger">Programdan çıkar</button></div>' : ''}`, back);
+  b.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'rm') { if (confirm(`“${x.name}” bu günden çıkarılsın mı? Geçmiş kayıtların durur.`)) { g.ex = g.ex.filter(y => y !== x); save(); closeSheet(); } return; }
+    const name = $('#xN').value.trim(), sets = repOf($('#xS').value), rp = $('#xR').value.split(/[^\d]+/).filter(Boolean).map(repOf);
+    if (!name) return toast('Hareketin adını yaz'); if (!rp.length || rp.some(v => !v)) return toast('Tekrarı yaz (örn. 10 ya da 15-12-10)');
+    if (rp.length === 1 && (!sets || sets > 12)) return toast('Set sayısı 1–12 olmalı'); if (rp.length > 12) return toast('En fazla 12 set olur');
+    const reps = rp.length > 1 ? rp : Array(sets).fill(rp[0]), o = x || {};
+    if (!x) { // aynı ad daha önce kullanıldıysa geçmişi sürsün
+      const k = name.toLocaleLowerCase('tr'), used = new Set(g.ex.map(y => y.id)); o.id = [...D.prog.flatMap(q => q.ex), ...D.log.slice().reverse().flatMap(l => l.ex)].find(y => y.name.toLocaleLowerCase('tr') === k && !used.has(y.id))?.id || uid(); g.ex.push(o); }
+    o.name = name; o.reps = reps; delete o.db; delete o.bw; if ($('#xD').checked) o.db = true; if ($('#xB').checked) o.bw = true; save(); closeSheet(); };
+}
+
+// ---------- Motive ----------
+// Pano ile aynı şifreli kutu. Antrenman işlemini yalnızca yeni Motive (sync.ver >= 3) tanır; o güncellenene kadar burada bekler.
+async function link(b) {
+  const code = M.normCode($('#mCode').value); if (!code) return toast('Kod 16 harf/rakam olmalı'); b.disabled = true;
+  try { const r = await M.read(code, ''); D.motive = { code, ver: r.state?.sync?.ver || 1, queue: [] }; save(); render(); toast('⚡ Motive bağlandı'); }
+  catch (e) { b.disabled = false; toast(e.status === 404 ? 'Bu kod bulunamadı. Motive’deki kodu kontrol et' : e.status ? 'Sunucu yanıt vermedi, tekrar dene' : 'Bağlanılamadı, internetini kontrol et', 3000); }
+}
+let busy = false;
+async function flush() {
+  const m = D.motive; if (!m || busy || !m.queue.length) return; busy = true;
+  try {
+    if (m.ver < 3) { m.ver = (await M.read(m.code, '')).state?.sync?.ver || 1; save(); }
+    while (m.ver >= 3 && m.queue.length) { const o = m.queue[0]; await M.sendOp(m.code, o); m.queue = m.queue.filter(x => x !== o); save(); }
+  } catch (e) { if (e.status === 404) toast('Motive kodu değişmiş. Ayarlar’dan yeniden bağla', 3500); }
+  finally { busy = false; if (view === 'set' && !$('#modal').classList.contains('show')) renderSet(); }
+}
+
+// ---------- genel ----------
+let lock = null;
+async function awake() { try { if (D.cur && inW && !document.hidden) { if (!lock || lock.released) lock = await navigator.wakeLock.request('screen'); } else if (lock) { const l = lock; lock = null; await l.release(); } } catch (e) {} }
+function render() {
+  if (!D.cur) inW = false; const w = view === 'train' && inW;
+  $('#app').classList.toggle('train', w);
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  if (view === 'train') w ? renderW() : renderHome(); else ({ prog: renderProg, hist: renderHist, set: renderSet })[view]();
+  awake();
+}
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.activeElement?.blur?.(); if (view === b.dataset.v && view === 'train') inW = false; view = b.dataset.v; render(); scrollTo(0, 0); };
+let shown = today();
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; awake(); flush(); if (shown !== today()) { shown = today(); if (!$('#modal').classList.contains('show')) render(); } });
+addEventListener('online', flush);
+if (D.cur && D.cur.day === today()) inW = true; // yarıda kapanan antrenmana dön
+render(); flush();
+loadPics().then(() => { if (Object.keys(pics).length && !document.activeElement?.matches?.('input')) render(); }).catch(() => {});
+navigator.storage?.persist?.().catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
