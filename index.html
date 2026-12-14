@@ -86,8 +86,10 @@ h2{font-size:17px;margin:24px 0 10px}
 .prev{grid-column:2/4;font-size:12.5px;color:var(--muted);margin-top:-4px;padding-left:4px}
 .exf{display:flex;gap:8px;margin-top:12px;align-items:center}
 .exf input{flex:1;font-size:16px;padding:9px 12px}
-.exf button{background:var(--bg);border-radius:12px;height:42px;padding:0 12px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
-@media (max-width:360px){.kg button{width:30px}.fld input{font-size:16px}.set{gap:6px}.ex{padding:12px 10px}}
+.exf button,.exf a{background:var(--bg);border-radius:12px;height:42px;padding:0 12px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.exf a{display:flex;align-items:center;text-decoration:none;color:var(--accent)}
+.vid{display:block;text-align:center;text-decoration:none;margin-top:12px}
+@media (max-width:360px){.exf button,.exf a{padding:0 9px}.kg button{width:30px}.fld input{font-size:16px}.set{gap:6px}.ex{padding:12px 10px}}
 
 /* gelişim */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
@@ -242,6 +244,14 @@ async function importPics(file) {
 }
 const picHTML = id => pics[id] ? `<span class="pic" style="background-image:url('${pics[id]}')"></span>` : '<span class="pic no">🏋️</span>';
 
+// ---------- video ----------
+// Belirli videoya değil YouTube aramasına gider: video silinse de bozulmaz, sonradan eklenen hareketlerde de çalışır.
+// Adı tek başına başka harekete gidebilen hazır hareketlerin arama sözü; ad değiştirildiyse yeni ad aranır.
+const VQ = { mekik: 'mekik karın egzersizi crunch', butterfly: 'butterfly pec deck göğüs', 'ters-mekik': 'back extension hyperextension', 'stand-lat': 'straight arm pulldown', dips: 'bench dips triceps', 'cable-row': 'seated cable row', kickback: 'dumbbell triceps kickback' };
+const STOCK = Object.fromEntries(PROGRAM().flatMap(g => g.ex.map(x => [x.id, x.name])));
+const videoUrl = x => 'https://www.youtube.com/results?search_query=' + encodeURIComponent((STOCK[x.id] === x.name && VQ[x.id] || x.name) + ' nasıl yapılır');
+const videoA = (x, txt, cls = '') => `<a class="${cls}" href="${esc(videoUrl(x))}" target="_blank" rel="noopener" aria-label="${esc(x.name)} videosu">${txt}</a>`;
+
 // ---------- geçmişten bilgi ----------
 const logsOf = id => D.log.filter(l => l.ex.some(x => x.id === id)).map(l => ({ l, x: l.ex.find(x => x.id === id) }));
 // her set için en son yapılan değer; geçen sefer atlanan set daha eski kayıttan gelir
@@ -297,7 +307,7 @@ function renderW() {
       return `<div class="card ex ${x.sets.every(s => s.ok) ? 'full' : ''}" data-x="${xi}"><button class="exh" data-a="info">${picHTML(x.id)}<div><b>${esc(x.name)}</b><small>${target(x.sets.map(s => s.t || 10))}${x.db ? ' · tek dambılın kilosu' : x.bw ? ' · kilo isteğe bağlı' : ''}${prev || x.bw ? '' : '<br>İlk sefer: kilonu yaz'}</small></div></button>
       <div class="set lbl"><span></span><span>Kilo</span><span>Tekrar</span><span></span></div>
       ${x.sets.map((s, i) => setRow(x, i, prev)).join('')}
-      <div class="exf"><input data-f="note" maxlength="300" placeholder="Not (örn. koltuk 4. delik)" aria-label="Not" value="${esc(D.notes[x.id] || '')}"><button data-a="more">+ set</button></div></div>`; }).join('') +
+      <div class="exf"><input data-f="note" maxlength="300" placeholder="Not (örn. koltuk 4. delik)" aria-label="Not" value="${esc(D.notes[x.id] || '')}">${videoA(x, '▶ Video')}<button data-a="more">+ set</button></div></div>`; }).join('') +
     `<div style="margin-top:16px"><button class="big" data-a="finish">Antrenmanı bitir</button><div class="btnrow"><button data-a="drop" class="danger">Kaydetmeden sil</button></div></div>`;
   progress();
 }
@@ -361,9 +371,11 @@ function finish() {
 }
 function info(x) {
   const r = logsOf(x.id).slice(-3).reverse();
-  const b = sheet(x.name, `${pics[x.id] ? `<img class="photo" alt="${esc(x.name)}" src="${pics[x.id]}">` : '<p class="sub">Bu hareketin resmi yok.</p>'}
-    <div class="btnrow"><label>${pics[x.id] ? 'Resmi değiştir' : 'Resim seç'}<input type="file" accept="image/*" hidden></label></div>
+  const b = sheet(x.name, `${pics[x.id] ? `<img class="photo" alt="${esc(x.name)}" src="${pics[x.id]}">` : `<p class="sub">Resim yüklü değil.${Object.keys(pics).length ? '' : ' Hepsini Ayarlar’dan tek dosyayla yükleyebilirsin.'}</p>`}
+    ${videoA(x, '▶ Videosunu izle', 'big vid')}
+    <div class="btnrow">${Object.keys(pics).length ? '' : '<button data-a="goset">Ayarlar’a git</button>'}<label>${pics[x.id] ? 'Resmi değiştir' : 'Resim seç'}<input type="file" accept="image/*" hidden></label></div>
     ${r.length ? `<h2>Son antrenmanlar</h2><div class="card">${r.map(exRow).join('')}</div>` : ''}`);
+  b.onclick = e => { if (e.target.closest('[data-a=goset]')) { closeSheet(); view = 'set'; render(); scrollTo(0, 0); } };
   b.onchange = async e => { const f = e.target.files?.[0]; if (!f) return; try { await putPics([[x.id, { type: f.type, buf: await f.arrayBuffer() }]]); closeSheet(); render(); } catch (_) { toast('Resim kaydedilemedi'); } };
 }
 const exRow = ({ l, x }) => `<div class="row"><div><b>${dTxt(l.day)}</b><small>${x.sets.map(setTxt).join(' · ')}</small></div></div>`;
